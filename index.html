@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment | Worldpay Tokenization</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- jQuery (Required for Worldpay) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Worldpay Tokenization Script -->
+    <script src="https://sandbox.rest.paymentsapi.io/js/tokenize-card"></script>
+
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: #334155;
+            --border-color: #475569;
+            --error-color: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+        }
+
+        .container {
+            background-color: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            min-height: 1.25rem;
+        }
+
+        .processing-message {
+            color: #818cf8;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            text-align: center;
+            display: none;
+        }
+
+        /* Custom Select Styling */
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Payment Details</h1>
+        <p class="subtitle">Enter your card information securely</p>
+
+        <!-- Worldpay Payment Form -->
+        <form data-integrapay="PaymentForm">
+            <!-- Hidden Fields -->
+            <input type="hidden" data-integrapay="BusinessKey" value="CB81DD15-9D77-43A2-8826-9C0E1A0BBD44">
+            <input type="hidden" data-integrapay="CardToken" id="card-token">
+
+            <div class="form-group">
+                <label>Cardholder Name</label>
+                <input type="text" data-integrapay="CardName" placeholder="John Doe">
+            </div>
+
+            <div class="form-group">
+                <label>Card Number</label>
+                <input type="text" data-integrapay="CardNumber" placeholder="0000 0000 0000 0000">
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label>Expiry Month</label>
+                    <select data-integrapay="CardExpiryMonth">
+                        <option value="" disabled selected>MM</option>
+                        <option value="01">01</option>
+                        <option value="02">02</option>
+                        <option value="03">03</option>
+                        <option value="04">04</option>
+                        <option value="05">05</option>
+                        <option value="06">06</option>
+                        <option value="07">07</option>
+                        <option value="08">08</option>
+                        <option value="09">09</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                    </select>
+                </div>
+                <div class="col">
+                    <label>Expiry Year</label>
+                    <select data-integrapay="CardExpiryYear">
+                        <option value="" disabled selected>YY</option>
+                        <option value="2024">24</option>
+                        <option value="2025">25</option>
+                        <option value="2026">26</option>
+                        <option value="2027">27</option>
+                        <option value="2028">28</option>
+                        <option value="2029">29</option>
+                        <option value="2030">30</option>
+                        <option value="2031">31</option>
+                        <option value="2032">32</option>
+                        <option value="2033">33</option>
+                        <option value="2034">34</option>
+                        <option value="2035">35</option>
+                    </select>
+                </div>
+                <div class="col">
+                    <label>CVC</label>
+                    <input type="text" data-integrapay="CardCcv" placeholder="123">
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div data-integrapay="Errors" class="error-message"></div>
+            <div data-integrapay="Processing" class="processing-message">Processing payment...</div>
+
+            <!-- Submit Button -->
+            <button type="button" data-integrapay="SubmitButton">Pay Now</button>
+        </form>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            // Unbind the default Worldpay click handler to prevent double submission/logic
+            $('button[data-integrapay="SubmitButton"]').off('click');
+
+            // Custom implementation of the Worldpay processing function to debug errors
+            window.IntegraPayProcessPayment = function () {
+                var form = $('form[data-integrapay="PaymentForm"]');
+                var errorsDiv = $('div[data-integrapay="Errors"]');
+                var processingDiv = $('div[data-integrapay="Processing"]');
+                var btn = $('button[data-integrapay="SubmitButton"]');
+
+                processingDiv.html("");
+                errorsDiv.text("");
+
+                var businessKey = $('input[data-integrapay="BusinessKey"]').val();
+                var cardName = $('input[data-integrapay="CardName"]').val();
+                var cardNumber = $('input[data-integrapay="CardNumber"]').val();
+                var cardCcv = $('input[data-integrapay="CardCcv"]').val();
+                var cardExpiryMonth = $('select[data-integrapay="CardExpiryMonth"] option:selected').val();
+                var cardExpiryYear = $('select[data-integrapay="CardExpiryYear"] option:selected').val();
+
+                // Basic client-side validation (simplified from original)
+                if (!cardNumber || !cardName || !cardCcv || !cardExpiryMonth || !cardExpiryYear) {
+                    errorsDiv.text("Please fill in all fields.");
+                    return;
+                }
+
+                var cardDetails = {
+                    "CardholderName": cardName,
+                    "CardNumber": cardNumber,
+                    "ExpiryMonth": cardExpiryMonth,
+                    "ExpiryYear": cardExpiryYear,
+                    "Ccv": cardCcv
+                };
+
+                var tokenizeRequest = {
+                    "Card": cardDetails,
+                    "DeviceData": "test-device-data"
+                };
+
+                btn.prop('disabled', true);
+                processingDiv.text("Processing payment...");
+
+                // Construct API URL - using the businessKey variable
+                var apiUrl = "https://sandbox.rest.paymentsapi.io/businesses/" + businessKey + "/services/tokenize-card";
+                console.log("Attempting to tokenize at:", apiUrl);
+
+                $.ajax({
+                    url: apiUrl,
+                    type: "POST",
+                    async: true,
+                    crossDomain: true,
+                    data: JSON.stringify(tokenizeRequest),
+                    dataType: "JSON",
+                    contentType: "application/json",
+                    success: function (dataSuccess) {
+                        console.log("Success:", dataSuccess);
+                        var cardToken = dataSuccess.token;
+                        $('#card-token').val(cardToken);
+
+                        // Show success message
+                        alert('Token Generated Successfully!\n\nToken: ' + cardToken);
+                        processingDiv.text("Token generated.");
+                        btn.prop('disabled', false);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error:", xhr, status, error);
+
+                        // DETAILED ERROR REPORTING
+                        var errorMsg = "Error: " + status + " " + error;
+                        if (xhr.responseText) {
+                            errorMsg += "\nResponse: " + xhr.responseText;
+                        }
+
+                        alert(errorMsg);
+                        errorsDiv.text("API Error: " + status + ". See console/alert for details.");
+                        btn.prop('disabled', false);
+                        processingDiv.text("");
+                    }
+                });
+            };
+
+            // Re-bind the click handler to our custom function
+            $('button[data-integrapay="SubmitButton"]').on('click', function (e) {
+                e.preventDefault();
+                IntegraPayProcessPayment();
+            });
+        });
+    </script>
+</body>
+
+</html>
